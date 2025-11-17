@@ -1,3 +1,4 @@
-# Qt Build directories
-build/
-.qtcreator/
+# Ignore all build contents except specific files
+/build/*
+# Qt Creator
+/.qtcreator
