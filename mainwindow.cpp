@@ -3,6 +3,7 @@
 
 #include "car.h"
 #include "csvreader.h"
+#include "csvwriter.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -23,14 +24,9 @@ MainWindow::MainWindow(QWidget *parent)
     carList.push_back(car);
     carList.push_back(car2);
 
-    // сортировка
-    std::sort(carList.begin(), carList.end(), [](const Car& c1, const Car& c2){
-        return c1.getBrand() < c2.getBrand();
-    });
+    sortCars();
 
-    for (const auto& car: carList) {
-        ui->textBrowser->append(QString::fromStdString(car.getBrand()) + " " + QString::fromStdString(car.getModel()) + ": " + QString::number(car.getYear()) + ", " + QString::fromStdString(car.getColor()));
-    }
+    refresh();
 }
 
 void MainWindow::search() {
@@ -40,6 +36,47 @@ void MainWindow::search() {
             ui->textBrowser->append(QString::fromStdString(car.getBrand()) + " " + QString::fromStdString(car.getModel()) + ": " + QString::number(car.getYear()) + ", " + QString::fromStdString(car.getColor()));
         }
     }
+}
+
+void MainWindow::add() {
+    std::string brand = ui->lineEdit_1->text().toStdString();
+    std::string model = ui->lineEdit_2->text().toStdString();
+    std::string color = ui->lineEdit_4->text().toStdString();
+    QString yearStr = ui->lineEdit_3->text();
+    unsigned year = yearStr.toUInt();
+
+    Car newCar(brand, model, year, color);
+    carList.push_back(newCar);
+    CsvWriter csvwriter("car.csv");
+    csvwriter.writeCar(newCar);
+
+    // сортировка
+    sortCars();
+
+    refresh();
+
+    ui->lineEdit_1->clear();
+    ui->lineEdit_2->clear();
+    ui->lineEdit_3->clear();
+    ui->lineEdit_4->clear();
+}
+
+void MainWindow::refresh() {
+    ui->textBrowser->clear();
+
+    // выводим все автомобили из массива
+    for (const auto& car: carList) {
+        ui->textBrowser->append(QString::fromStdString(car.getBrand()) + " " +
+                                QString::fromStdString(car.getModel()) + ": " +
+                                QString::number(car.getYear()) + ", " +
+                                QString::fromStdString(car.getColor()));
+    }
+}
+
+void MainWindow::sortCars() {
+    std::sort(carList.begin(), carList.end(), [](const Car& c1, const Car& c2){
+        return c1.getBrand() < c2.getBrand();
+    });
 }
 
 MainWindow::~MainWindow()

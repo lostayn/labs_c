@@ -20,6 +20,9 @@ public:
 
 public slots:
     void search();
+    void add();
+    void refresh();
+    void sortCars();
 
 private:
     Ui::MainWindow *ui;
